@@ -1,0 +1,15 @@
+{
+  "name": "gateway-rs485-wifi-cloud",
+  "version": "1.0.0",
+  "description": "De Tai 18 - Node-RED Cloud Dashboard (MQTT Bridge) cho Gateway RS485 <-> Wi-Fi",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node-red --settings ./settings.js --userDir . ./flows.json"
+  },
+  "dependencies": {
+    "node-red": "^3.1.11",
+    "node-red-dashboard": "^3.6.5"
+  }
+}
