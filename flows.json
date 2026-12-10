@@ -143,19 +143,9 @@
     {
         "id": "dt18grp000000010",
         "type": "ui_group",
-        "name": "BIỂU ĐỒ NHIỆT ĐỘ & ĐỘ ẨM THEO THỜI GIAN",
+        "name": "BIỂU ĐỒ NHIỆT ĐỘ (°C)",
         "tab": "dt18uitab0000001",
         "order": 2,
-        "disp": true,
-        "width": "12",
-        "collapse": false
-    },
-    {
-        "id": "dt18grp000000005",
-        "type": "ui_group",
-        "name": "CÀI ĐẶT GATEWAY",
-        "tab": "dt18uitab0000001",
-        "order": 3,
         "disp": true,
         "width": "6",
         "collapse": false
@@ -167,7 +157,7 @@
         "tab": "dt18uitab0000001",
         "order": 4,
         "disp": true,
-        "width": "6",
+        "width": "9",
         "collapse": false
     },
     {
@@ -177,7 +167,7 @@
         "tab": "dt18uitab0000001",
         "order": 5,
         "disp": true,
-        "width": "6",
+        "width": "9",
         "collapse": false
     },
     {
@@ -288,8 +278,6 @@
                 "dt18dd0000000002"
             ],
             [
-                "dt18chg000000001",
-                "dt18chg000000002",
                 "dt18chg000000003",
                 "dt18chg000000004",
                 "dt18chg000000005"
@@ -444,8 +432,8 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Giai ma Modbus TCP & Tinh Do tre (ms)",
-        "func": "var buf = msg.payload;\nvar job = msg.job || flow.get(\"lastJob\");\nvar sensors = flow.get(\"sensors\") || [];\n\nvar rawLat = Date.now() - (flow.get(\"reqStartMs\") || Date.now());\nvar latMs = (typeof msg.simLatency === \"number\") ? msg.simLatency : Math.max(1, rawLat);\n\nif (!Buffer.isBuffer(buf) || buf.length < 9) {\n    flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n    flow.set(\"lastRxHex\", \"Timeout\");\n    flow.set(\"lastDecoded\", \"Slave không phản hồi\");\n    if (job) {\n        var sErr = sensors.find(function(x) { return x.slaveId === job.slaveId; });\n        if (sErr) sErr.status = \"Lỗi\";\n        flow.set(\"sensors\", sensors);\n    }\n    return [null, null, { payload: \"refresh\" }];\n}\n\nvar rxHex = buf.toString(\"hex\").toUpperCase().match(/.{1,2}/g).join(\" \");\nflow.set(\"lastRxHex\", rxHex);\n\nvar sid = buf.readUInt8(6);\nvar fc  = buf.readUInt8(7);\nvar sen = sensors.find(function(x) { return x.slaveId === sid; });\n\nif ((fc & 0x80) !== 0) {\n    var exCode = buf.readUInt8(8);\n    if (exCode === 0x04) {\n        flow.set(\"crcErrCount\", (flow.get(\"crcErrCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Lỗi CRC-16 từ Slave ID \" + sid);\n    } else {\n        flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Timeout Slave ID \" + sid);\n    }\n    if (sen) { sen.status = \"Lỗi\"; flow.set(\"sensors\", sensors); }\n    return [null, null, { payload: \"refresh\" }];\n}\n\nvar rxOk = (flow.get(\"rxCount\") || 0) + 1;\nflow.set(\"rxCount\", rxOk);\nflow.set(\"lastLatMs\", latMs);\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = (flow.get(\"sumLatMs\") || 0) + latMs;\nflow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, latMs) : latMs);\nflow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, latMs) : latMs);\nflow.set(\"sumLatMs\", sumL);\n\nvar latChartMsg = { topic: \"Độ trễ RTU-TCP (ms)\", payload: latMs };\n\nif (fc === 6 || fc === 5) {\n    var wAddr = buf.readUInt16BE(8);\n    var wVal  = buf.readInt16BE(10);\n    flow.set(\"lastDecoded\", \"Ghi OK ID \" + sid + \" | Reg[\" + wAddr + \"] = \" + wVal + \" (\" + latMs + \" ms)\");\n    return [null, latChartMsg, { payload: \"refresh\" }];\n}\n\nvar byteCount = buf.readUInt8(8);\nvar numRegs = Math.floor(byteCount / 2);\nvar regs = [];\nfor (var i = 0; i < numRegs; i++) {\n    regs.push(buf.readInt16BE(9 + i * 2));\n}\nflow.set(\"lastDecoded\", \"ID \" + sid + \": [\" + regs.join(\", \") + \"] (\" + latMs + \" ms)\");\n\nvar senChartOut = [];\nif (sen && (!job || !job.isManual) && numRegs > Math.max(sen.reg1Idx, sen.reg2Idx)) {\n    var sc = sen.scale || 100;\n    sen.temp = Number((regs[sen.reg1Idx] / sc).toFixed(2));\n    sen.hum  = Number((regs[sen.reg2Idx] / sc).toFixed(2));\n    sen.status = \"Tốt\";\n    flow.set(\"sensors\", sensors);\n\n    if (sen.slaveId === Number(flow.get(\"selectedSensorId\"))) {\n        senChartOut.push({ topic: \"Nhiệt độ (°C)\", payload: sen.temp });\n        senChartOut.push({ topic: \"Độ ẩm (%RH)\", payload: sen.hum });\n    }\n}\n\nreturn [senChartOut, latChartMsg, { payload: \"refresh\" }];",
-        "outputs": 3,
+        "func": "var buf = msg.payload;\nvar job = msg.job || flow.get(\"lastJob\");\nvar sensors = flow.get(\"sensors\") || [];\n\nvar rawLat = Date.now() - (flow.get(\"reqStartMs\") || Date.now());\nvar latMs = (typeof msg.simLatency === \"number\") ? msg.simLatency : Math.max(1, rawLat);\n\nif (!Buffer.isBuffer(buf) || buf.length < 9) {\n    flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n    flow.set(\"lastRxHex\", \"Timeout\");\n    flow.set(\"lastDecoded\", \"Slave không phản hồi\");\n    if (job) {\n        var sErr = sensors.find(function(x) { return x.slaveId === job.slaveId; });\n        if (sErr) sErr.status = \"Lỗi\";\n        flow.set(\"sensors\", sensors);\n    }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nvar rxHex = buf.toString(\"hex\").toUpperCase().match(/.{1,2}/g).join(\" \");\nflow.set(\"lastRxHex\", rxHex);\n\nvar sid = buf.readUInt8(6);\nvar fc  = buf.readUInt8(7);\nvar sen = sensors.find(function(x) { return x.slaveId === sid; });\n\nif ((fc & 0x80) !== 0) {\n    var exCode = buf.readUInt8(8);\n    if (exCode === 0x04) {\n        flow.set(\"crcErrCount\", (flow.get(\"crcErrCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Lỗi CRC-16 từ Slave ID \" + sid);\n    } else {\n        flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Timeout Slave ID \" + sid);\n    }\n    if (sen) { sen.status = \"Lỗi\"; flow.set(\"sensors\", sensors); }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nvar rxOk = (flow.get(\"rxCount\") || 0) + 1;\nflow.set(\"rxCount\", rxOk);\nflow.set(\"lastLatMs\", latMs);\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = (flow.get(\"sumLatMs\") || 0) + latMs;\nflow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, latMs) : latMs);\nflow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, latMs) : latMs);\nflow.set(\"sumLatMs\", sumL);\n\nvar latChartMsg = { topic: \"Độ trễ RTU-TCP (ms)\", payload: latMs };\n\nif (fc === 6 || fc === 5) {\n    var wAddr = buf.readUInt16BE(8);\n    var wVal  = buf.readInt16BE(10);\n    flow.set(\"lastDecoded\", \"Ghi OK ID \" + sid + \" | Reg[\" + wAddr + \"] = \" + wVal + \" (\" + latMs + \" ms)\");\n    return [null, null, latChartMsg, { payload: \"refresh\" }];\n}\n\nvar byteCount = buf.readUInt8(8);\nvar numRegs = Math.floor(byteCount / 2);\nvar regs = [];\nfor (var i = 0; i < numRegs; i++) {\n    regs.push(buf.readInt16BE(9 + i * 2));\n}\nflow.set(\"lastDecoded\", \"ID \" + sid + \": [\" + regs.join(\", \") + \"] (\" + latMs + \" ms)\");\n\nvar tempOut = null;\nvar humOut = null;\nif (sen && (!job || !job.isManual) && numRegs > Math.max(sen.reg1Idx, sen.reg2Idx)) {\n    var sc = sen.scale || 100;\n    sen.temp = Number((regs[sen.reg1Idx] / sc).toFixed(2));\n    sen.hum  = Number((regs[sen.reg2Idx] / sc).toFixed(2));\n    sen.status = \"Tốt\";\n    flow.set(\"sensors\", sensors);\n\n    if (sen.slaveId === Number(flow.get(\"selectedSensorId\"))) {\n        tempOut = { topic: \"Nhiệt độ (°C)\", payload: sen.temp };\n        humOut  = { topic: \"Độ ẩm (%RH)\", payload: sen.hum };\n    }\n}\n\nreturn [tempOut, humOut, latChartMsg, { payload: \"refresh\" }];",
+        "outputs": 4,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -455,6 +443,9 @@
         "wires": [
             [
                 "dt18cht000000001"
+            ],
+            [
+                "dt18cht000000003"
             ],
             [
                 "dt18cht000000002"
@@ -500,8 +491,8 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Cap nhat toan bo Widget Dashboard",
-        "func": "var cfg = flow.get(\"gwConfig\") || {};\nvar sensors = flow.get(\"sensors\") || [];\nvar selId = Number(flow.get(\"selectedSensorId\") || 1);\nvar cur = sensors.find(function(s) { return s.slaveId === selId; }) || sensors[0];\n\nvar tx = flow.get(\"txCount\") || 0;\nvar ok = flow.get(\"rxCount\") || 0;\nvar to = flow.get(\"timeoutCount\") || 0;\nvar crc = flow.get(\"crcErrCount\") || 0;\nvar lat = flow.get(\"lastLatMs\") || 0;\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = flow.get(\"sumLatMs\") || 0;\nvar avgL = ok > 0 ? Math.round(sumL / ok) : 0;\nvar rel = tx > 0 ? Number(((ok / tx) * 100).toFixed(1)) : 100;\n\nvar modeTxt = cfg.simMode ? \"Mô phỏng (ID=\" + (cur ? cur.slaveId : 1) + \")\" : (\"Cloud MQTT (\" + (flow.get(\"espRealIp\") || \"chờ ESP32\") + \") | \" + (cur ? cur.status : \"Chờ\"));\nvar latTxt = lat + \" ms | OK: \" + rel + \"%\";\n\nvar listStr = sensors.map(function(s) {\n    return \"ID \" + s.slaveId + \" (\" + s.temp + \"°C / \" + s.hum + \"% - \" + s.status + \")\";\n}).join(\"  |  \");\n\nvar busSummary = listStr + \"  ||  Gói: Tx \" + tx + \" / OK \" + ok + \" / Lỗi \" + (to + crc) + \"  ||  \" + (flow.get(\"lastDecoded\") || \"Chờ dữ liệu\");\nvar latDetail = \"Min \" + (typeof minL === \"number\" ? minL : 0) + \" / TB \" + avgL + \" / Max \" + (typeof maxL === \"number\" ? maxL : 0) + \" ms\";\nvar pktDetail = \"Tx \" + tx + \" | OK \" + ok + \" | TO \" + to + \" | CRC \" + crc;\n\nreturn [\n    { payload: cur ? cur.temp : 0 },\n    { payload: cur ? cur.hum : 0 },\n    { payload: modeTxt },\n    { payload: latTxt },\n    { payload: busSummary },\n    { payload: listStr },\n    { payload: flow.get(\"lastTxHex\") || \"-\" },\n    { payload: flow.get(\"lastRxHex\") || \"-\" },\n    { payload: flow.get(\"lastDecoded\") || \"Chờ dữ liệu\" },\n    { payload: lat },\n    { payload: rel },\n    { payload: latDetail },\n    { payload: pktDetail }\n];",
-        "outputs": 13,
+        "func": "var cfg = flow.get(\"gwConfig\") || {};\nvar sensors = flow.get(\"sensors\") || [];\nvar selId = Number(flow.get(\"selectedSensorId\") || 1);\nvar cur = sensors.find(function(s) { return s.slaveId === selId; }) || sensors[0];\n\nvar tx = flow.get(\"txCount\") || 0;\nvar ok = flow.get(\"rxCount\") || 0;\nvar to = flow.get(\"timeoutCount\") || 0;\nvar crc = flow.get(\"crcErrCount\") || 0;\nvar lat = flow.get(\"lastLatMs\") || 0;\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = flow.get(\"sumLatMs\") || 0;\nvar avgL = ok > 0 ? Math.round(sumL / ok) : 0;\nvar rel = tx > 0 ? Number(((ok / tx) * 100).toFixed(1)) : 100;\n\nvar modeTxt = cfg.simMode ? \"Mô phỏng (ID=\" + (cur ? cur.slaveId : 1) + \")\" : (\"Cloud MQTT (\" + (flow.get(\"espRealIp\") || \"chờ ESP32\") + \") | \" + (cur ? cur.status : \"Chờ\"));\nvar latTxt = lat + \" ms | OK: \" + rel + \"%\";\nvar pktShort = \"Tx \" + tx + \" | OK \" + ok + \" | Lỗi \" + (to + crc);\n\nvar listInline = sensors.map(function(s) {\n    return \"ID \" + s.slaveId + \" (\" + s.temp + \"°C / \" + s.hum + \"% - \" + s.status + \")\";\n}).join(\"  |  \");\n\nvar listMulti = sensors.map(function(s) {\n    return \"ID \" + s.slaveId + \" — \" + s.name + \": \" + s.temp + \"°C / \" + s.hum + \"% (\" + s.status + \")\";\n}).join(\"\\n\");\n\nvar busSummary = listInline + \"  ||  \" + (flow.get(\"lastDecoded\") || \"Chờ dữ liệu\");\nvar latDetail = \"Min \" + (typeof minL === \"number\" ? minL : 0) + \" / TB \" + avgL + \" / Max \" + (typeof maxL === \"number\" ? maxL : 0) + \" ms\";\nvar pktDetail = \"Tx \" + tx + \" | OK \" + ok + \" | TO \" + to + \" | CRC \" + crc;\n\nreturn [\n    { payload: cur ? cur.temp : 0 },\n    { payload: cur ? cur.hum : 0 },\n    { payload: modeTxt },\n    { payload: latTxt },\n    { payload: pktShort },\n    { payload: busSummary },\n    { payload: listMulti },\n    { payload: flow.get(\"lastTxHex\") || \"-\" },\n    { payload: flow.get(\"lastRxHex\") || \"-\" },\n    { payload: flow.get(\"lastDecoded\") || \"Chờ dữ liệu\" },\n    { payload: lat },\n    { payload: rel },\n    { payload: latDetail },\n    { payload: pktDetail }\n];",
+        "outputs": 14,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -520,6 +511,9 @@
             ],
             [
                 "dt18txt000000010"
+            ],
+            [
+                "dt18txt000000011"
             ],
             [
                 "dt18txt000000004"
@@ -592,7 +586,8 @@
         "y": 60,
         "wires": [
             [
-                "dt18cht000000001"
+                "dt18cht000000001",
+                "dt18cht000000003"
             ],
             [
                 "dt18lo0000000004"
@@ -659,20 +654,20 @@
         "id": "dt18cht000000001",
         "type": "ui_chart",
         "z": "dt18tab000000001",
-        "name": "Do thi Nhiet do & Do am",
+        "name": "Do thi Nhiet do",
         "group": "dt18grp000000010",
         "order": 1,
-        "width": 12,
+        "width": 6,
         "height": 5,
         "label": "",
         "chartType": "line",
-        "legend": "true",
+        "legend": "false",
         "xformat": "HH:mm:ss",
         "interpolate": "linear",
         "nodata": "Đang chờ dữ liệu...",
         "dot": true,
         "ymin": "0",
-        "ymax": "100",
+        "ymax": "60",
         "removeOlder": "10",
         "removeOlderPoints": "40",
         "removeOlderUnit": "60",
@@ -705,7 +700,7 @@
         "z": "dt18tab000000001",
         "group": "dt18grp000000012",
         "order": 1,
-        "width": 6,
+        "width": 9,
         "height": 1,
         "name": "Trang thai Ket noi",
         "label": "Kết nối",
@@ -722,7 +717,7 @@
         "z": "dt18tab000000001",
         "group": "dt18grp000000012",
         "order": 2,
-        "width": 6,
+        "width": 9,
         "height": 1,
         "name": "Trang thai Do tre",
         "label": "Độ trễ",
@@ -751,60 +746,6 @@
         "wires": []
     },
     {
-        "id": "dt18chg000000001",
-        "type": "change",
-        "z": "dt18tab000000001",
-        "name": "Sync IP",
-        "rules": [
-            {
-                "t": "set",
-                "p": "payload",
-                "pt": "msg",
-                "to": "cfg.espIp",
-                "tot": "msg"
-            }
-        ],
-        "action": "",
-        "property": "",
-        "from": "",
-        "to": "",
-        "reg": false,
-        "x": 630,
-        "y": 780,
-        "wires": [
-            [
-                "dt18in0000000001"
-            ]
-        ]
-    },
-    {
-        "id": "dt18chg000000002",
-        "type": "change",
-        "z": "dt18tab000000001",
-        "name": "Sync Port",
-        "rules": [
-            {
-                "t": "set",
-                "p": "payload",
-                "pt": "msg",
-                "to": "cfg.tcpPort",
-                "tot": "msg"
-            }
-        ],
-        "action": "",
-        "property": "",
-        "from": "",
-        "to": "",
-        "reg": false,
-        "x": 630,
-        "y": 820,
-        "wires": [
-            [
-                "dt18num000000001"
-            ]
-        ]
-    },
-    {
         "id": "dt18chg000000003",
         "type": "change",
         "z": "dt18tab000000001",
@@ -827,7 +768,7 @@
         "y": 860,
         "wires": [
             [
-                "dt18num000000002"
+                "dt18sld000000001"
             ]
         ]
     },
@@ -886,88 +827,6 @@
         ]
     },
     {
-        "id": "dt18in0000000001",
-        "type": "ui_text_input",
-        "z": "dt18tab000000001",
-        "name": "IP ESP32",
-        "label": "MQTT Broker",
-        "tooltip": "",
-        "group": "dt18grp000000005",
-        "order": 1,
-        "width": 6,
-        "height": 1,
-        "passthru": false,
-        "mode": "text",
-        "delay": "500",
-        "topic": "espIp",
-        "sendOnBlur": true,
-        "className": "",
-        "topicType": "str",
-        "x": 850,
-        "y": 780,
-        "wires": [
-            [
-                "dt18fn0000000009"
-            ]
-        ]
-    },
-    {
-        "id": "dt18num000000001",
-        "type": "ui_numeric",
-        "z": "dt18tab000000001",
-        "name": "Port TCP",
-        "label": "MQTT Port",
-        "tooltip": "",
-        "group": "dt18grp000000005",
-        "order": 2,
-        "width": 3,
-        "height": 1,
-        "wrap": false,
-        "passthru": false,
-        "topic": "tcpPort",
-        "topicType": "str",
-        "format": "{{value}}",
-        "min": 1,
-        "max": 65535,
-        "step": 1,
-        "className": "",
-        "x": 850,
-        "y": 820,
-        "wires": [
-            [
-                "dt18fn0000000009"
-            ]
-        ]
-    },
-    {
-        "id": "dt18num000000002",
-        "type": "ui_numeric",
-        "z": "dt18tab000000001",
-        "name": "Chu ky quet",
-        "label": "Quét (ms)",
-        "tooltip": "",
-        "group": "dt18grp000000005",
-        "order": 3,
-        "width": 3,
-        "height": 1,
-        "wrap": false,
-        "passthru": false,
-        "topic": "scanRateMs",
-        "topicType": "str",
-        "format": "{{value}}",
-        "min": 200,
-        "max": 10000,
-        "step": 100,
-        "className": "",
-        "x": 860,
-        "y": 860,
-        "wires": [
-            [
-                "dt18fn0000000009"
-            ]
-        ]
-    },
-    {
         "id": "dt18sw0000000002",
         "type": "ui_switch",
         "z": "dt18tab000000001",
@@ -976,7 +835,7 @@
         "tooltip": "",
         "group": "dt18grp000000011",
         "order": 1,
-        "width": 6,
+        "width": 9,
         "height": 1,
         "passthru": false,
         "decouple": "false",
@@ -1010,7 +869,7 @@
         "tooltip": "",
         "group": "dt18grp000000011",
         "order": 2,
-        "width": 6,
+        "width": 9,
         "height": 1,
         "passthru": false,
         "decouple": "false",
@@ -1287,10 +1146,10 @@
         "group": "dt18grp000000002",
         "order": 5,
         "width": 9,
-        "height": 1,
+        "height": 0,
         "name": "Danh sach Bus RS485",
         "label": "Danh sách",
-        "format": "{{msg.payload}}",
+        "format": "<span style='white-space:pre-line;display:block;line-height:1.65'>{{msg.payload}}</span>",
         "layout": "row-left",
         "className": "",
         "x": 740,
@@ -1692,6 +1551,104 @@
         "wires": []
     },
     {
+        "id": "dt18grp000000015",
+        "type": "ui_group",
+        "name": "BIỂU ĐỒ ĐỘ ẨM (%RH)",
+        "tab": "dt18uitab0000001",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "dt18cht000000003",
+        "type": "ui_chart",
+        "z": "dt18tab000000001",
+        "name": "Do thi Do am",
+        "group": "dt18grp000000015",
+        "order": 1,
+        "width": 6,
+        "height": 5,
+        "label": "",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Đang chờ dữ liệu...",
+        "dot": true,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": "10",
+        "removeOlderPoints": "40",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#0284C7",
+            "#1E3A5F",
+            "#0F766E",
+            "#D97706",
+            "#6366F1",
+            "#EC4899",
+            "#64748B",
+            "#14B8A6",
+            "#F97316"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1790,
+        "y": 170,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dt18sld000000001",
+        "type": "ui_slider",
+        "z": "dt18tab000000001",
+        "name": "Thanh truot Chu ky quet",
+        "label": "Chu kỳ quét ({{value}} ms)",
+        "tooltip": "",
+        "group": "dt18grp000000011",
+        "order": 3,
+        "width": 9,
+        "height": 1,
+        "passthru": false,
+        "outs": "end",
+        "topic": "scanRateMs",
+        "topicType": "str",
+        "min": 200,
+        "max": 5000,
+        "step": 100,
+        "className": "",
+        "x": 880,
+        "y": 860,
+        "wires": [
+            [
+                "dt18fn0000000009"
+            ]
+        ]
+    },
+    {
+        "id": "dt18txt000000011",
+        "type": "ui_text",
+        "z": "dt18tab000000001",
+        "group": "dt18grp000000012",
+        "order": 3,
+        "width": 9,
+        "height": 1,
+        "name": "Trang thai Goi tin Tab 1",
+        "label": "Gói tin",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 740,
+        "y": 520,
+        "wires": []
+    },
+    {
         "id": "dt18mqttbrk00001",
         "type": "mqtt-broker",
         "name": "EMQX Public Cloud Broker",
@@ -1767,8 +1724,8 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Xu ly Telemetry tu ESP32 Cloud",
-        "func": "var cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return null;\nvar d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\n\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.tx === \"number\") flow.set(\"txCount\", d.tx);\nif (typeof d.rxOk === \"number\") flow.set(\"rxCount\", d.rxOk);\nif (typeof d.to === \"number\") flow.set(\"timeoutCount\", d.to);\nif (typeof d.crc === \"number\") flow.set(\"crcErrCount\", d.crc);\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n    } else {\n        sen.status = \"Lỗi\";\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar senChart = [];\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    senChart.push({ topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) });\n    senChart.push({ topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) });\n}\nvar latChart = d.ok ? { topic: \"Độ trễ RTU-TCP (ms)\", payload: lat } : null;\nreturn [senChart, latChart, { payload: \"refresh\" }];",
-        "outputs": 3,
+        "func": "var cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return null;\nvar d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\n\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.tx === \"number\") flow.set(\"txCount\", d.tx);\nif (typeof d.rxOk === \"number\") flow.set(\"rxCount\", d.rxOk);\nif (typeof d.to === \"number\") flow.set(\"timeoutCount\", d.to);\nif (typeof d.crc === \"number\") flow.set(\"crcErrCount\", d.crc);\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n    } else {\n        sen.status = \"Lỗi\";\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar tempOut = null;\nvar humOut = null;\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    tempOut = { topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) };\n    humOut  = { topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) };\n}\nvar latChart = d.ok ? { topic: \"Độ trễ RTU-TCP (ms)\", payload: lat } : null;\nreturn [tempOut, humOut, latChart, { payload: \"refresh\" }];",
+        "outputs": 4,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
@@ -1778,6 +1735,9 @@
         "wires": [
             [
                 "dt18cht000000001"
+            ],
+            [
+                "dt18cht000000003"
             ],
             [
                 "dt18cht000000002"
