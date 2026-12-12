@@ -5,8 +5,8 @@
         "theme": {
             "name": "theme-light",
             "lightTheme": {
-                "default": "#0094CE",
-                "baseColor": "#1e3a5f",
+                "default": "#1E40AF",
+                "baseColor": "#1E40AF",
                 "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
                 "edited": true,
                 "reset": false
@@ -25,25 +25,25 @@
             },
             "themeState": {
                 "base-color": {
-                    "default": "#0094CE",
-                    "value": "#1e3a5f",
+                    "default": "#1E40AF",
+                    "value": "#1E40AF",
                     "edited": true
                 },
                 "page-titlebar-backgroundColor": {
-                    "value": "#1e3a5f",
-                    "edited": false
+                    "value": "#1E40AF",
+                    "edited": true
                 },
                 "page-backgroundColor": {
-                    "value": "#fafafa",
-                    "edited": false
+                    "value": "#F1F5F9",
+                    "edited": true
                 },
                 "page-sidebar-backgroundColor": {
                     "value": "#333333",
                     "edited": false
                 },
                 "group-textColor": {
-                    "value": "#305d99",
-                    "edited": false
+                    "value": "#1E40AF",
+                    "edited": true
                 },
                 "group-borderColor": {
                     "value": "#ffffff",
@@ -58,8 +58,8 @@
                     "edited": false
                 },
                 "widget-backgroundColor": {
-                    "value": "#1e3a5f",
-                    "edited": false
+                    "value": "#1E40AF",
+                    "edited": true
                 },
                 "widget-borderColor": {
                     "value": "#ffffff",
@@ -80,7 +80,7 @@
         "site": {
             "name": "GATEWAY RS485 ↔ WI-FI — MODBUS TCP (PORT 502)",
             "hideToolbar": "false",
-            "allowSwipe": "false",
+            "allowSwipe": "true",
             "lockMenu": "false",
             "allowTempTheme": "true",
             "dateFormat": "DD/MM/YYYY",
@@ -135,7 +135,7 @@
         "type": "ui_group",
         "name": "GIÁ TRỊ HIỆN TẠI",
         "tab": "dt18uitab0000001",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": "6",
         "collapse": false
@@ -145,7 +145,7 @@
         "type": "ui_group",
         "name": "BIỂU ĐỒ NHIỆT ĐỘ (°C)",
         "tab": "dt18uitab0000001",
-        "order": 2,
+        "order": 3,
         "disp": true,
         "width": "6",
         "collapse": false
@@ -155,7 +155,7 @@
         "type": "ui_group",
         "name": "ĐIỀU KHIỂN",
         "tab": "dt18uitab0000001",
-        "order": 4,
+        "order": 5,
         "disp": true,
         "width": "9",
         "collapse": false
@@ -165,7 +165,7 @@
         "type": "ui_group",
         "name": "TRẠNG THÁI",
         "tab": "dt18uitab0000001",
-        "order": 5,
+        "order": 6,
         "disp": true,
         "width": "9",
         "collapse": false
@@ -175,7 +175,7 @@
         "type": "ui_group",
         "name": "ĐÈN BÁO TRẠNG THÁI & THÔNG TIN BUS RS485",
         "tab": "dt18uitab0000001",
-        "order": 6,
+        "order": 7,
         "disp": true,
         "width": "18",
         "collapse": false
@@ -185,7 +185,7 @@
         "type": "ui_group",
         "name": "THÊM THIẾT BỊ RS485 ĐẤU SONG SONG (BUS A-B)",
         "tab": "dt18uitab0000002",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": "9",
         "collapse": false
@@ -195,7 +195,7 @@
         "type": "ui_group",
         "name": "KIỂM THỬ ĐỌC / GHI MODBUS TCP (03h / 04h / 06h)",
         "tab": "dt18uitab0000002",
-        "order": 2,
+        "order": 3,
         "disp": true,
         "width": "9",
         "collapse": false
@@ -205,7 +205,7 @@
         "type": "ui_group",
         "name": "CHỈ SỐ ĐỘ TRỄ & ĐỘ TIN CẬY",
         "tab": "dt18uitab0000003",
-        "order": 1,
+        "order": 2,
         "disp": true,
         "width": "6",
         "collapse": false
@@ -215,7 +215,7 @@
         "type": "ui_group",
         "name": "BIỂU ĐỒ ĐỘ TRỄ CHUYỂN ĐỔI RTU ↔ TCP (ms)",
         "tab": "dt18uitab0000003",
-        "order": 2,
+        "order": 3,
         "disp": true,
         "width": "12",
         "collapse": false
@@ -609,9 +609,9 @@
         "min": 0,
         "max": 60,
         "colors": [
-            "#1E3A5F",
-            "#1E3A5F",
-            "#1E3A5F"
+            "#F97316",
+            "#F97316",
+            "#F97316"
         ],
         "seg1": "",
         "seg2": "",
@@ -637,9 +637,9 @@
         "min": 0,
         "max": 100,
         "colors": [
-            "#0284C7",
-            "#0284C7",
-            "#0284C7"
+            "#0EA5E9",
+            "#0EA5E9",
+            "#0EA5E9"
         ],
         "seg1": "",
         "seg2": "",
@@ -674,15 +674,15 @@
         "useOneColor": false,
         "useUTC": false,
         "colors": [
-            "#1E3A5F",
-            "#0284C7",
-            "#0F766E",
-            "#D97706",
-            "#6366F1",
+            "#F97316",
+            "#0EA5E9",
+            "#10B981",
+            "#7C3AED",
             "#EC4899",
+            "#EAB308",
             "#64748B",
             "#14B8A6",
-            "#F97316"
+            "#1E40AF"
         ],
         "outputs": 1,
         "useDifferentColor": false,
@@ -1056,7 +1056,7 @@
         "label": "XÓA",
         "tooltip": "",
         "color": "#FFFFFF",
-        "bgcolor": "#B91C1C",
+        "bgcolor": "#DC2626",
         "className": "",
         "icon": "delete",
         "payload": "del",
@@ -1331,9 +1331,9 @@
         "min": 0,
         "max": 100,
         "colors": [
-            "#1E3A5F",
-            "#1E3A5F",
-            "#1E3A5F"
+            "#7C3AED",
+            "#7C3AED",
+            "#7C3AED"
         ],
         "seg1": "",
         "seg2": "",
@@ -1359,9 +1359,9 @@
         "min": 0,
         "max": 100,
         "colors": [
-            "#0284C7",
-            "#0284C7",
-            "#0284C7"
+            "#10B981",
+            "#10B981",
+            "#10B981"
         ],
         "seg1": "",
         "seg2": "",
@@ -1418,7 +1418,7 @@
         "label": "Reset Thống Kê & Đồ Thị",
         "tooltip": "",
         "color": "#FFFFFF",
-        "bgcolor": "#1E3A5F",
+        "bgcolor": "#1E40AF",
         "className": "",
         "icon": "refresh",
         "payload": "reset",
@@ -1438,7 +1438,7 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Reset Thong ke Do tre",
-        "func": "flow.set(\"txCount\", 0);\nflow.set(\"rxCount\", 0);\nflow.set(\"timeoutCount\", 0);\nflow.set(\"crcErrCount\", 0);\nflow.set(\"lastLatMs\", 0);\nflow.set(\"minLatMs\", undefined);\nflow.set(\"maxLatMs\", undefined);\nflow.set(\"sumLatMs\", 0);\nreturn [{ payload: [] }, { payload: \"refresh\" }];",
+        "func": "flow.set(\"baseTx\", flow.get(\"rawTx\") || 0);\nflow.set(\"baseRx\", flow.get(\"rawRx\") || 0);\nflow.set(\"baseTo\", flow.get(\"rawTo\") || 0);\nflow.set(\"baseCrc\", flow.get(\"rawCrc\") || 0);\nflow.set(\"txCount\", 0);\nflow.set(\"rxCount\", 0);\nflow.set(\"timeoutCount\", 0);\nflow.set(\"crcErrCount\", 0);\nflow.set(\"lastLatMs\", 0);\nflow.set(\"minLatMs\", undefined);\nflow.set(\"maxLatMs\", undefined);\nflow.set(\"sumLatMs\", 0);\nflow.set(\"lastDecoded\", \"Đã đặt lại thống kê\");\nreturn [{ payload: [] }, { payload: \"refresh\" }];",
         "outputs": 2,
         "noerr": 0,
         "initialize": "",
@@ -1480,15 +1480,15 @@
         "useOneColor": false,
         "useUTC": false,
         "colors": [
-            "#1E3A5F",
-            "#0284C7",
-            "#0F766E",
-            "#D97706",
-            "#6366F1",
+            "#7C3AED",
+            "#0EA5E9",
+            "#10B981",
+            "#F97316",
             "#EC4899",
+            "#EAB308",
             "#64748B",
             "#14B8A6",
-            "#F97316"
+            "#1E40AF"
         ],
         "outputs": 1,
         "useDifferentColor": false,
@@ -1517,7 +1517,7 @@
         "type": "ui_group",
         "name": "BIỂU ĐỒ ĐỘ ẨM (%RH)",
         "tab": "dt18uitab0000001",
-        "order": 3,
+        "order": 4,
         "disp": true,
         "width": "6",
         "collapse": false
@@ -1547,15 +1547,15 @@
         "useOneColor": false,
         "useUTC": false,
         "colors": [
-            "#0284C7",
-            "#1E3A5F",
-            "#0F766E",
-            "#D97706",
-            "#6366F1",
+            "#0EA5E9",
+            "#F97316",
+            "#10B981",
+            "#7C3AED",
             "#EC4899",
+            "#EAB308",
             "#64748B",
             "#14B8A6",
-            "#F97316"
+            "#1E40AF"
         ],
         "outputs": 1,
         "useDifferentColor": false,
@@ -1668,7 +1668,7 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Xu ly Telemetry tu ESP32 Cloud",
-        "func": "var d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\nflow.set(\"lastEspSeenMs\", Date.now());\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.rssi === \"number\") flow.set(\"espRssi\", d.rssi);\nvar cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return [null, null, null, { payload: \"refresh\" }];\n\nif (typeof d.tx === \"number\") flow.set(\"txCount\", d.tx);\nif (typeof d.rxOk === \"number\") flow.set(\"rxCount\", d.rxOk);\nif (typeof d.to === \"number\") flow.set(\"timeoutCount\", d.to);\nif (typeof d.crc === \"number\") flow.set(\"crcErrCount\", d.crc);\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n    } else {\n        sen.status = \"Lỗi\";\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar tempOut = null;\nvar humOut = null;\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    tempOut = { topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) };\n    humOut  = { topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) };\n}\nvar latChart = d.ok ? { topic: \"Độ trễ RTU-TCP (ms)\", payload: lat } : null;\nreturn [tempOut, humOut, latChart, { payload: \"refresh\" }];",
+        "func": "var d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\nflow.set(\"lastEspSeenMs\", Date.now());\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.rssi === \"number\") flow.set(\"espRssi\", d.rssi);\nvar cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return [null, null, null, { payload: \"refresh\" }];\n\nif (typeof d.tx === \"number\") {\n    flow.set(\"rawTx\", d.tx);\n    if (d.tx < (flow.get(\"baseTx\") || 0)) flow.set(\"baseTx\", 0);\n    flow.set(\"txCount\", Math.max(0, d.tx - (flow.get(\"baseTx\") || 0)));\n}\nif (typeof d.rxOk === \"number\") {\n    flow.set(\"rawRx\", d.rxOk);\n    if (d.rxOk < (flow.get(\"baseRx\") || 0)) flow.set(\"baseRx\", 0);\n    flow.set(\"rxCount\", Math.max(0, d.rxOk - (flow.get(\"baseRx\") || 0)));\n}\nif (typeof d.to === \"number\") {\n    flow.set(\"rawTo\", d.to);\n    if (d.to < (flow.get(\"baseTo\") || 0)) flow.set(\"baseTo\", 0);\n    flow.set(\"timeoutCount\", Math.max(0, d.to - (flow.get(\"baseTo\") || 0)));\n}\nif (typeof d.crc === \"number\") {\n    flow.set(\"rawCrc\", d.crc);\n    if (d.crc < (flow.get(\"baseCrc\") || 0)) flow.set(\"baseCrc\", 0);\n    flow.set(\"crcErrCount\", Math.max(0, d.crc - (flow.get(\"baseCrc\") || 0)));\n}\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n    } else {\n        sen.status = \"Lỗi\";\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar tempOut = null;\nvar humOut = null;\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    tempOut = { topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) };\n    humOut  = { topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) };\n}\nvar latChart = d.ok ? { topic: \"Độ trễ RTU-TCP (ms)\", payload: lat } : null;\nreturn [tempOut, humOut, latChart, { payload: \"refresh\" }];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -1725,6 +1725,117 @@
             [
                 "dt18lo0000000003"
             ]
+        ]
+    },
+    {
+        "id": "dt18grp_nav00001",
+        "type": "ui_group",
+        "name": "NAV_TAB1",
+        "tab": "dt18uitab0000001",
+        "order": 1,
+        "disp": false,
+        "width": "18",
+        "collapse": false
+    },
+    {
+        "id": "dt18grp_nav00002",
+        "type": "ui_group",
+        "name": "NAV_TAB2",
+        "tab": "dt18uitab0000002",
+        "order": 1,
+        "disp": false,
+        "width": "18",
+        "collapse": false
+    },
+    {
+        "id": "dt18grp_nav00003",
+        "type": "ui_group",
+        "name": "NAV_TAB3",
+        "tab": "dt18uitab0000003",
+        "order": 1,
+        "disp": false,
+        "width": "18",
+        "collapse": false
+    },
+    {
+        "id": "dt18nav_tpl00001",
+        "type": "ui_template",
+        "z": "dt18tab000000001",
+        "group": "dt18grp_nav00001",
+        "name": "Thanh chuyen Tab (Tab 1)",
+        "order": 1,
+        "width": 18,
+        "height": 1,
+        "format": "<div style=\"display:flex;gap:10px;width:100%;align-items:center\"><button type=\"button\" ng-click=\"send({payload:{tab:0}})\" style=\"flex:1;padding:9px 14px;border:none;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#1E40AF,#0EA5E9);color:#FFFFFF;box-shadow:0 2px 6px rgba(30,64,175,0.35)\">1. Giám Sát Gateway</button><button type=\"button\" ng-click=\"send({payload:{tab:1}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">2. Thiết Bị RS485 & Đọc/Ghi</button><button type=\"button\" ng-click=\"send({payload:{tab:2}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">3. Đo Độ Trễ (< 50 ms)</button></div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 160,
+        "y": 1520,
+        "wires": [
+            [
+                "dt18uctrl_nav001"
+            ]
+        ]
+    },
+    {
+        "id": "dt18nav_tpl00002",
+        "type": "ui_template",
+        "z": "dt18tab000000001",
+        "group": "dt18grp_nav00002",
+        "name": "Thanh chuyen Tab (Tab 2)",
+        "order": 1,
+        "width": 18,
+        "height": 1,
+        "format": "<div style=\"display:flex;gap:10px;width:100%;align-items:center\"><button type=\"button\" ng-click=\"send({payload:{tab:0}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">1. Giám Sát Gateway</button><button type=\"button\" ng-click=\"send({payload:{tab:1}})\" style=\"flex:1;padding:9px 14px;border:none;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#1E40AF,#0EA5E9);color:#FFFFFF;box-shadow:0 2px 6px rgba(30,64,175,0.35)\">2. Thiết Bị RS485 & Đọc/Ghi</button><button type=\"button\" ng-click=\"send({payload:{tab:2}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">3. Đo Độ Trễ (< 50 ms)</button></div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 160,
+        "y": 1570,
+        "wires": [
+            [
+                "dt18uctrl_nav001"
+            ]
+        ]
+    },
+    {
+        "id": "dt18nav_tpl00003",
+        "type": "ui_template",
+        "z": "dt18tab000000001",
+        "group": "dt18grp_nav00003",
+        "name": "Thanh chuyen Tab (Tab 3)",
+        "order": 1,
+        "width": 18,
+        "height": 1,
+        "format": "<div style=\"display:flex;gap:10px;width:100%;align-items:center\"><button type=\"button\" ng-click=\"send({payload:{tab:0}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">1. Giám Sát Gateway</button><button type=\"button\" ng-click=\"send({payload:{tab:1}})\" style=\"flex:1;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;background:#FFFFFF;color:#1E293B\">2. Thiết Bị RS485 & Đọc/Ghi</button><button type=\"button\" ng-click=\"send({payload:{tab:2}})\" style=\"flex:1;padding:9px 14px;border:none;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#1E40AF,#0EA5E9);color:#FFFFFF;box-shadow:0 2px 6px rgba(30,64,175,0.35)\">3. Đo Độ Trễ (< 50 ms)</button></div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 160,
+        "y": 1620,
+        "wires": [
+            [
+                "dt18uctrl_nav001"
+            ]
+        ]
+    },
+    {
+        "id": "dt18uctrl_nav001",
+        "type": "ui_ui_control",
+        "z": "dt18tab000000001",
+        "name": "Chuyen Tab truc tiep",
+        "events": "none",
+        "x": 450,
+        "y": 1570,
+        "wires": [
+            []
         ]
     }
 ]
