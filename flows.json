@@ -434,7 +434,7 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Giai ma Modbus TCP & Tinh Do tre (ms)",
-        "func": "var buf = msg.payload;\nvar job = msg.job || flow.get(\"lastJob\");\nvar sensors = flow.get(\"sensors\") || [];\n\nvar rawLat = Date.now() - (flow.get(\"reqStartMs\") || Date.now());\nvar latMs = (typeof msg.simLatency === \"number\") ? msg.simLatency : Math.max(1, rawLat);\n\nif (!Buffer.isBuffer(buf) || buf.length < 9) {\n    flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n    flow.set(\"lastRxHex\", \"Timeout\");\n    flow.set(\"lastDecoded\", \"Slave không phản hồi\");\n    if (job) {\n        var sErr = sensors.find(function(x) { return x.slaveId === job.slaveId; });\n        if (sErr) { sErr.status = \"Lỗi\"; sErr.detail = \"Lỗi Timeout (0x0B)\"; }\n        flow.set(\"sensors\", sensors);\n    }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nvar rxHex = buf.toString(\"hex\").toUpperCase().match(/.{1,2}/g).join(\" \");\nflow.set(\"lastRxHex\", rxHex);\n\nvar sid = buf.readUInt8(6);\nvar fc  = buf.readUInt8(7);\nvar sen = sensors.find(function(x) { return x.slaveId === sid; });\n\nif ((fc & 0x80) !== 0) {\n    var exCode = buf.readUInt8(8);\n    if (exCode === 0x04) {\n        flow.set(\"crcErrCount\", (flow.get(\"crcErrCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Lỗi CRC-16 từ Slave ID \" + sid);\n    } else {\n        flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Timeout Slave ID \" + sid);\n    }\n    if (sen) { sen.status = \"Lỗi\"; sen.detail = (exCode === 0x04) ? \"Lỗi CRC-16 (0x04)\" : \"Lỗi Timeout (0x0B)\"; flow.set(\"sensors\", sensors); }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nif (typeof msg.simLatency !== \"number\") flow.set(\"lastEspSeenMs\", Date.now());\nvar rxOk = (flow.get(\"rxCount\") || 0) + 1;\nflow.set(\"rxCount\", rxOk);\nflow.set(\"lastLatMs\", latMs);\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = (flow.get(\"sumLatMs\") || 0) + latMs;\nflow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, latMs) : latMs);\nflow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, latMs) : latMs);\nflow.set(\"sumLatMs\", sumL);\n\nvar latChartMsg = [\n    { topic: \"Độ trễ (ms)\", payload: latMs },\n    { topic: \"Vượt > 50 ms\", payload: latMs > 50 ? latMs : null },\n    { topic: \"Ngưỡng 50 ms\", payload: 50 }\n];\n\nif (fc === 6 || fc === 5) {\n    var wAddr = buf.readUInt16BE(8);\n    var wVal  = buf.readInt16BE(10);\n    flow.set(\"lastDecoded\", \"Ghi OK ID \" + sid + \" | Reg[\" + wAddr + \"] = \" + wVal + \" (\" + latMs + \" ms)\");\n    return [null, null, latChartMsg, { payload: \"refresh\" }];\n}\n\nvar byteCount = buf.readUInt8(8);\nvar numRegs = Math.floor(byteCount / 2);\nvar regs = [];\nfor (var i = 0; i < numRegs; i++) {\n    regs.push(buf.readInt16BE(9 + i * 2));\n}\nflow.set(\"lastDecoded\", \"ID \" + sid + \": [\" + regs.join(\", \") + \"] (\" + latMs + \" ms)\");\n\nvar tempOut = null;\nvar humOut = null;\nif (sen && (!job || !job.isManual) && numRegs > Math.max(sen.reg1Idx, sen.reg2Idx)) {\n    var sc = sen.scale || 100;\n    sen.temp = Number((regs[sen.reg1Idx] / sc).toFixed(2));\n    sen.hum  = Number((regs[sen.reg2Idx] / sc).toFixed(2));\n    sen.status = \"Tốt\";\n    sen.detail = \"Tốt (\" + latMs + \" ms)\";\n    flow.set(\"sensors\", sensors);\n\n    if (sen.slaveId === Number(flow.get(\"selectedSensorId\"))) {\n        tempOut = { topic: \"Nhiệt độ (°C)\", payload: sen.temp };\n        humOut  = { topic: \"Độ ẩm (%RH)\", payload: sen.hum };\n    }\n}\n\nreturn [tempOut, humOut, latChartMsg, { payload: \"refresh\" }];",
+        "func": "var buf = msg.payload;\nvar job = msg.job || flow.get(\"lastJob\");\nvar sensors = flow.get(\"sensors\") || [];\n\nvar rawLat = Date.now() - (flow.get(\"reqStartMs\") || Date.now());\nvar latMs = (typeof msg.simLatency === \"number\") ? msg.simLatency : Math.max(1, rawLat);\n\nif (!Buffer.isBuffer(buf) || buf.length < 9) {\n    flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n    flow.set(\"lastRxHex\", \"Timeout\");\n    flow.set(\"lastDecoded\", \"Slave không phản hồi\");\n    if (job) {\n        var sErr = sensors.find(function(x) { return x.slaveId === job.slaveId; });\n        if (sErr) { sErr.status = \"Lỗi\"; sErr.detail = \"Lỗi Timeout (0x0B)\"; }\n        flow.set(\"sensors\", sensors);\n    }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nvar rxHex = buf.toString(\"hex\").toUpperCase().match(/.{1,2}/g).join(\" \");\nflow.set(\"lastRxHex\", rxHex);\n\nvar sid = buf.readUInt8(6);\nvar fc  = buf.readUInt8(7);\nvar sen = sensors.find(function(x) { return x.slaveId === sid; });\n\nif ((fc & 0x80) !== 0) {\n    var exCode = buf.readUInt8(8);\n    if (exCode === 0x04) {\n        flow.set(\"crcErrCount\", (flow.get(\"crcErrCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Lỗi CRC-16 từ Slave ID \" + sid);\n    } else {\n        flow.set(\"timeoutCount\", (flow.get(\"timeoutCount\") || 0) + 1);\n        flow.set(\"lastDecoded\", \"Timeout Slave ID \" + sid);\n    }\n    if (sen) { sen.status = \"Lỗi\"; sen.detail = (exCode === 0x04) ? \"Lỗi CRC-16 (0x04)\" : \"Lỗi Timeout (0x0B)\"; flow.set(\"sensors\", sensors); }\n    return [null, null, null, { payload: \"refresh\" }];\n}\n\nif (typeof msg.simLatency !== \"number\") flow.set(\"lastEspSeenMs\", Date.now());\nvar rxOk = (flow.get(\"rxCount\") || 0) + 1;\nflow.set(\"rxCount\", rxOk);\nflow.set(\"lastLatMs\", latMs);\nvar minL = flow.get(\"minLatMs\");\nvar maxL = flow.get(\"maxLatMs\");\nvar sumL = (flow.get(\"sumLatMs\") || 0) + latMs;\nflow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, latMs) : latMs);\nflow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, latMs) : latMs);\nflow.set(\"sumLatMs\", sumL);\n\nvar latChartMsg = { payload: latMs };\n\nif (fc === 6 || fc === 5) {\n    var wAddr = buf.readUInt16BE(8);\n    var wVal  = buf.readInt16BE(10);\n    flow.set(\"lastDecoded\", \"Ghi OK ID \" + sid + \" | Reg[\" + wAddr + \"] = \" + wVal + \" (\" + latMs + \" ms)\");\n    return [null, null, latChartMsg, { payload: \"refresh\" }];\n}\n\nvar byteCount = buf.readUInt8(8);\nvar numRegs = Math.floor(byteCount / 2);\nvar regs = [];\nfor (var i = 0; i < numRegs; i++) {\n    regs.push(buf.readInt16BE(9 + i * 2));\n}\nflow.set(\"lastDecoded\", \"ID \" + sid + \": [\" + regs.join(\", \") + \"] (\" + latMs + \" ms)\");\n\nvar tempOut = null;\nvar humOut = null;\nif (sen && (!job || !job.isManual) && numRegs > Math.max(sen.reg1Idx, sen.reg2Idx)) {\n    var sc = sen.scale || 100;\n    sen.temp = Number((regs[sen.reg1Idx] / sc).toFixed(2));\n    sen.hum  = Number((regs[sen.reg2Idx] / sc).toFixed(2));\n    sen.status = \"Tốt\";\n    sen.detail = \"Tốt (\" + latMs + \" ms)\";\n    flow.set(\"sensors\", sensors);\n\n    if (sen.slaveId === Number(flow.get(\"selectedSensorId\"))) {\n        tempOut = { topic: \"Nhiệt độ (°C)\", payload: sen.temp };\n        humOut  = { topic: \"Độ ẩm (%RH)\", payload: sen.hum };\n    }\n}\n\nreturn [tempOut, humOut, latChartMsg, { payload: \"refresh\" }];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -450,7 +450,7 @@
                 "dt18cht000000003"
             ],
             [
-                "dt18cht000000002"
+                "dt18fn_lat_svg01"
             ],
             [
                 "dt18lo0000000003"
@@ -1448,7 +1448,7 @@
         "y": 720,
         "wires": [
             [
-                "dt18cht000000002"
+                "dt18fn_lat_svg01"
             ],
             [
                 "dt18lo0000000004"
@@ -1457,43 +1457,20 @@
     },
     {
         "id": "dt18cht000000002",
-        "type": "ui_chart",
+        "type": "ui_template",
         "z": "dt18tab000000001",
-        "name": "Do thi Do tre RTU-TCP",
         "group": "dt18grp000000014",
+        "name": "Do thi Do tre 1 duong doi mau >50ms",
         "order": 1,
         "width": 12,
         "height": 6,
-        "label": "",
-        "chartType": "line",
-        "legend": "true",
-        "xformat": "HH:mm:ss",
-        "interpolate": "linear",
-        "nodata": "Đang đo độ trễ...",
-        "dot": true,
-        "ymin": "0",
-        "ymax": "100",
-        "removeOlder": "10",
-        "removeOlderPoints": "40",
-        "removeOlderUnit": "60",
-        "cutout": 0,
-        "useOneColor": false,
-        "useUTC": false,
-        "colors": [
-            "#7C3AED",
-            "#DC2626",
-            "#F87171",
-            "#0EA5E9",
-            "#10B981",
-            "#F97316",
-            "#64748B",
-            "#14B8A6",
-            "#1E40AF"
-        ],
-        "outputs": 1,
-        "useDifferentColor": false,
+        "format": "<div style=\"width:100%;height:100%;display:flex;align-items:center;justify-content:center\">  <div ng-if=\"!msg.payload || msg.payload.empty\" style=\"color:#94A3B8;font-size:13px\">Đang đo độ trễ...</div>  <svg ng-if=\"msg.payload && !msg.payload.empty\" viewBox=\"0 0 680 260\" style=\"width:100%;height:100%\">    <g ng-repeat=\"tk in msg.payload.ticks\">      <line x1=\"44\" ng-attr-y1=\"{{tk.y}}\" x2=\"664\" ng-attr-y2=\"{{tk.y}}\" stroke=\"#E2E8F0\" stroke-width=\"1\"/>      <text x=\"38\" ng-attr-y=\"{{tk.y + 4}}\" text-anchor=\"end\" font-size=\"11\" fill=\"#64748B\">{{tk.label}}</text>    </g>    <line x1=\"44\" ng-attr-y1=\"{{msg.payload.y50}}\" x2=\"664\" ng-attr-y2=\"{{msg.payload.y50}}\" stroke=\"#FCA5A5\" stroke-width=\"1.2\" stroke-dasharray=\"5,4\"/>    <text x=\"662\" ng-attr-y=\"{{msg.payload.y50 - 4}}\" text-anchor=\"end\" font-size=\"10.5\" fill=\"#DC2626\" font-weight=\"600\">50 ms</text>    <line ng-repeat=\"sg in msg.payload.segs\" ng-attr-x1=\"{{sg.x1}}\" ng-attr-y1=\"{{sg.y1}}\" ng-attr-x2=\"{{sg.x2}}\" ng-attr-y2=\"{{sg.y2}}\" ng-attr-stroke=\"{{sg.c}}\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>    <circle ng-repeat=\"pt in msg.payload.pts\" ng-attr-cx=\"{{pt.x}}\" ng-attr-cy=\"{{pt.y}}\" r=\"3.2\" ng-attr-fill=\"{{pt.c}}\"/>    <text ng-repeat=\"xl in msg.payload.xLabels\" ng-attr-x=\"{{xl.x}}\" y=\"250\" text-anchor=\"middle\" font-size=\"11\" fill=\"#64748B\">{{xl.t}}</text>  </svg></div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
         "className": "",
-        "x": 1790,
+        "x": 1960,
         "y": 260,
         "wires": [
             []
@@ -1668,7 +1645,7 @@
         "type": "function",
         "z": "dt18tab000000001",
         "name": "Xu ly Telemetry tu ESP32 Cloud",
-        "func": "var d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\nflow.set(\"lastEspSeenMs\", Date.now());\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.rssi === \"number\") flow.set(\"espRssi\", d.rssi);\nvar cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return [null, null, null, { payload: \"refresh\" }];\n\nif (typeof d.tx === \"number\") {\n    flow.set(\"rawTx\", d.tx);\n    if (d.tx < (flow.get(\"baseTx\") || 0)) flow.set(\"baseTx\", 0);\n    flow.set(\"txCount\", Math.max(0, d.tx - (flow.get(\"baseTx\") || 0)));\n}\nif (typeof d.rxOk === \"number\") {\n    flow.set(\"rawRx\", d.rxOk);\n    if (d.rxOk < (flow.get(\"baseRx\") || 0)) flow.set(\"baseRx\", 0);\n    flow.set(\"rxCount\", Math.max(0, d.rxOk - (flow.get(\"baseRx\") || 0)));\n}\nif (typeof d.to === \"number\") {\n    flow.set(\"rawTo\", d.to);\n    if (d.to < (flow.get(\"baseTo\") || 0)) flow.set(\"baseTo\", 0);\n    flow.set(\"timeoutCount\", Math.max(0, d.to - (flow.get(\"baseTo\") || 0)));\n}\nif (typeof d.crc === \"number\") {\n    flow.set(\"rawCrc\", d.crc);\n    if (d.crc < (flow.get(\"baseCrc\") || 0)) flow.set(\"baseCrc\", 0);\n    flow.set(\"crcErrCount\", Math.max(0, d.crc - (flow.get(\"baseCrc\") || 0)));\n}\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n        sen.detail = \"Tốt (\" + lat + \" ms)\";\n    } else {\n        sen.status = \"Lỗi\";\n        sen.detail = (d.err === 4) ? \"Lỗi CRC-16 (0x04)\" : ((d.err === 11) ? \"Lỗi Timeout (0x0B)\" : (\"Lỗi RS485 mã \" + d.err));\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar tempOut = null;\nvar humOut = null;\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    tempOut = { topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) };\n    humOut  = { topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) };\n}\nvar latChart = [\n    { topic: \"Độ trễ (ms)\", payload: lat },\n    { topic: \"Vượt > 50 ms\", payload: lat > 50 ? lat : null },\n    { topic: \"Ngưỡng 50 ms\", payload: 50 }\n];\nreturn [tempOut, humOut, latChart, { payload: \"refresh\" }];",
+        "func": "var d = msg.payload;\nif (!d || typeof d !== \"object\") return null;\nflow.set(\"lastEspSeenMs\", Date.now());\nif (d.ip) flow.set(\"espRealIp\", d.ip);\nif (typeof d.rssi === \"number\") flow.set(\"espRssi\", d.rssi);\nvar cfg = flow.get(\"gwConfig\") || {};\nif (cfg.simMode) return [null, null, null, { payload: \"refresh\" }];\n\nif (typeof d.tx === \"number\") {\n    flow.set(\"rawTx\", d.tx);\n    if (d.tx < (flow.get(\"baseTx\") || 0)) flow.set(\"baseTx\", 0);\n    flow.set(\"txCount\", Math.max(0, d.tx - (flow.get(\"baseTx\") || 0)));\n}\nif (typeof d.rxOk === \"number\") {\n    flow.set(\"rawRx\", d.rxOk);\n    if (d.rxOk < (flow.get(\"baseRx\") || 0)) flow.set(\"baseRx\", 0);\n    flow.set(\"rxCount\", Math.max(0, d.rxOk - (flow.get(\"baseRx\") || 0)));\n}\nif (typeof d.to === \"number\") {\n    flow.set(\"rawTo\", d.to);\n    if (d.to < (flow.get(\"baseTo\") || 0)) flow.set(\"baseTo\", 0);\n    flow.set(\"timeoutCount\", Math.max(0, d.to - (flow.get(\"baseTo\") || 0)));\n}\nif (typeof d.crc === \"number\") {\n    flow.set(\"rawCrc\", d.crc);\n    if (d.crc < (flow.get(\"baseCrc\") || 0)) flow.set(\"baseCrc\", 0);\n    flow.set(\"crcErrCount\", Math.max(0, d.crc - (flow.get(\"baseCrc\") || 0)));\n}\n\nvar lat = Number(d.lat) || 0;\nflow.set(\"lastLatMs\", lat);\nif (d.ok) {\n    var minL = flow.get(\"minLatMs\");\n    var maxL = flow.get(\"maxLatMs\");\n    flow.set(\"minLatMs\", (typeof minL === \"number\") ? Math.min(minL, lat) : lat);\n    flow.set(\"maxLatMs\", (typeof maxL === \"number\") ? Math.max(maxL, lat) : lat);\n    flow.set(\"sumLatMs\", (flow.get(\"sumLatMs\") || 0) + lat);\n}\n\nvar sensors = flow.get(\"sensors\") || [];\nvar sid = Number(d.id) || 1;\nvar sen = sensors.find(function(s) { return s.slaveId === sid; });\nif (sen) {\n    if (d.ok) {\n        sen.temp = Number(d.temp);\n        sen.hum = Number(d.hum);\n        sen.status = \"Tốt\";\n        sen.detail = \"Tốt (\" + lat + \" ms)\";\n    } else {\n        sen.status = \"Lỗi\";\n        sen.detail = (d.err === 4) ? \"Lỗi CRC-16 (0x04)\" : ((d.err === 11) ? \"Lỗi Timeout (0x0B)\" : (\"Lỗi RS485 mã \" + d.err));\n    }\n    flow.set(\"sensors\", sensors);\n}\n\nvar regs = Array.isArray(d.regs) ? d.regs.join(\", \") : \"-\";\nflow.set(\"lastDecoded\", d.ok ? (\"ID \" + sid + \": [\" + regs + \"] (\" + lat + \" ms)\") : (\"Lỗi RS485 mã \" + d.err));\n\nvar tempOut = null;\nvar humOut = null;\nif (d.ok && sid === Number(flow.get(\"selectedSensorId\") || 1)) {\n    tempOut = { topic: \"Nhiệt độ (°C)\", payload: Number(d.temp) };\n    humOut  = { topic: \"Độ ẩm (%RH)\", payload: Number(d.hum) };\n}\nvar latChart = { payload: lat };\nreturn [tempOut, humOut, latChart, { payload: \"refresh\" }];",
         "outputs": 4,
         "noerr": 0,
         "initialize": "",
@@ -1684,7 +1661,7 @@
                 "dt18cht000000003"
             ],
             [
-                "dt18cht000000002"
+                "dt18fn_lat_svg01"
             ],
             [
                 "dt18lo0000000003"
@@ -1857,6 +1834,25 @@
         "y": 1620,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "dt18fn_lat_svg01",
+        "type": "function",
+        "z": "dt18tab000000001",
+        "name": "Ve do thi Do tre 1 duong (do > 50ms)",
+        "func": "var hist = flow.get(\"latHistory\") || [];\nif (Array.isArray(msg.payload) && msg.payload.length === 0) {\n    hist = [];\n    flow.set(\"latHistory\", hist);\n} else if (typeof msg.payload === \"number\") {\n    var d = new Date();\n    var ts = (\"0\"+d.getHours()).slice(-2)+\":\"+(\"0\"+d.getMinutes()).slice(-2)+\":\"+(\"0\"+d.getSeconds()).slice(-2);\n    hist.push({ t: ts, v: msg.payload });\n    if (hist.length > 30) hist.shift();\n    flow.set(\"latHistory\", hist);\n}\nvar W = 680, H = 260, pL = 44, pR = 16, pT = 18, pB = 30;\nvar plotW = W - pL - pR, plotH = H - pT - pB;\nvar maxVal = 100;\nfor (var i = 0; i < hist.length; i++) { if (hist[i].v > maxVal) maxVal = Math.ceil(hist[i].v / 50) * 50; }\nfunction yOf(v) { return Number((pT + plotH * (1 - Math.min(v, maxVal) / maxVal)).toFixed(1)); }\nvar ticks = [0, maxVal * 0.25, maxVal * 0.5, maxVal * 0.75, maxVal].map(function(v) {\n    return { label: Math.round(v), y: yOf(v) };\n});\nvar pts = [];\nvar n = hist.length;\nfor (var j = 0; j < n; j++) {\n    var x = (n <= 1) ? (pL + plotW / 2) : (pL + (j / (n - 1)) * plotW);\n    var v = hist[j].v;\n    pts.push({ x: Number(x.toFixed(1)), y: yOf(v), v: v, t: hist[j].t, c: v > 50 ? \"#DC2626\" : \"#10B981\" });\n}\nvar segs = [];\nfor (var k = 1; k < pts.length; k++) {\n    var over = (pts[k].v > 50 || pts[k-1].v > 50);\n    segs.push({ x1: pts[k-1].x, y1: pts[k-1].y, x2: pts[k].x, y2: pts[k].y, c: over ? \"#DC2626\" : \"#10B981\" });\n}\nvar xLabels = [];\nif (pts.length > 0) {\n    var idxs = pts.length === 1 ? [0] : [0, Math.floor((pts.length-1)/2), pts.length-1];\n    var seen = {};\n    for (var m = 0; m < idxs.length; m++) {\n        var ix = idxs[m];\n        if (!seen[ix]) { seen[ix] = 1; xLabels.push({ x: pts[ix].x, t: pts[ix].t }); }\n    }\n}\nreturn { payload: { empty: pts.length === 0, ticks: ticks, y50: yOf(50), segs: segs, pts: pts, xLabels: xLabels } };",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1730,
+        "y": 260,
+        "wires": [
+            [
+                "dt18cht000000002"
+            ]
         ]
     }
 ]
